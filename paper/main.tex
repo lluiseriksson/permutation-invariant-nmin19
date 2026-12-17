@@ -1,0 +1,656 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={The Minimal Blocklength of Two-Error Permutation-Invariant Qubit Codes Is Nineteen},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\PT}{PT}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+
+\emergencystretch=1.5em
+
+\title{\textbf{The Minimal Blocklength of Two-Error Permutation-Invariant Qubit Codes Is Nineteen}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine unconditionally the minimal blocklength $n_{\min}^{\mathrm{PI}}(2)$ of a two-dimensional ($K = 2$) permutation-invariant qubit quantum error-correcting code in $\Sym^n(\C^2)$ correcting $t = 2$ arbitrary qubit errors (distance $d = 5$), proving that $n_{\min}^{\mathrm{PI}}(2) = 19$ over all complex two-dimensional subspaces with no reality, odd-length, or parity-support assumptions. Prior intrinsic $\SU(2)$ MacWilliams linear programming established $n_{\min}^{\mathrm{PI}}(1) = 7$ unconditionally but left $n = 18$ feasible at $t = 2$, while algebraic root isolation and numerical searches identified codes at $n = 19$. We resolve the problem through three results:
+\begin{enumerate}
+  \item \emph{$\SU(2)$ Rains time-reversal shadow LP (Theorem~\ref{thm:shadow-lp}).} Using the $\SU(2)$-equivariant realignment isometry $\End(V_j) \cong V_j \otimes V_j$, we derive the spin-projector shadow identity $S_b(P) = K^{-1}\Tr(\Pi_{V_b}(P \otimes P)) = K \sum_{a=0}^{n} (-1)^a M_{b,a}^{(n)} A_a(P) \ge 0$. Combining the quantum Singleton bound ($n \ge 2d - 1$) with $44$ exact integer Farkas certificates proves unconditionally $n_{\min}^{\mathrm{PI}}(1) \ge 7$, $n_{\min}^{\mathrm{PI}}(2) \ge 18$, the non-existence of any time-reversal-invariant $((18, 2, 5))$ code ($\sum_{\text{odd } a} A_a(P) \ge 397{,}107 / 1{,}900{,}000$), and the new unconditional bound $n_{\min}^{\mathrm{PI}}(3) \ge 33$, improving the Racah-only LP bound of $32$.
+  \item \emph{Square-root-free $\SU(2) \times S_3$ three-copy rank-2 SDP (Theorem~\ref{thm:n18-sdp}).} Applying a positive diagonal Racah rescaling $w(a, t_L) \in \Q_{>0}$ and parity-block splitting ($54$ real symmetric blocks of size at most $10 \times 10$, $1{,}000$ variables) to the $\SU(2)$-twirled three-copy projector $\mathcal{T}_{\SU(2)}(P^{\otimes 3})$, we eliminate all square roots from the recoupling involution, antisymmetrizer annihilation $\Lambda^3(\mathcal{C}) = 0$, third-copy partial transpose $\PT_3 \succeq 0$, and three-copy Knill--Laflamme contractions $\mathrm{KL}_3 = 0$. An exact rational dual certificate ($\langle y, b \rangle = -622{,}601 / 622{,}592 < 0$, $108$ strictly positive definite blocks) rules out all complex $((18, 2, 5))$ permutation-invariant codes. Numerical Clarabel ablation indicates that both $\PT_3$ and $\mathrm{KL}_3$ are needed to exclude $n = 18$, while the full relaxation remains numerically feasible at $n = 19$.
+  \item \emph{Self-contained existence certificate at $n = 19$ (Theorem~\ref{thm:n19-exist}).} Re-verifying the $n = 19$ upper bound without external Gr\"obner computations, we prove over exact $\Q$ that all $44$ nonzero Knill--Laflamme quadratic forms across the $34$ non-identity weight-$\le 4$ spin monomials reduce to $9$ exact integer quadratic equations, and certify a real parity-separated root $u^* \in B(u^{(0)}, 10^{-75})$ via $95$-digit directed-rounding Krawczyk--Banach interval arithmetic.
+\end{enumerate}
+Encoding soundness is derived analytically in Appendix~\ref{app:derivations} and tested via five soundness witnesses plus two-sided $\widetilde{\PT}_3(P^{\otimes 3})$ block-equality checks; exact rational matrix construction and the $159{,}645$-term adjoint at $n = 18$ are verified in stdlib exact-$\Q$ Python; and generic duality lemmas, all $44$ Racah-shadow Farkas certificates, the $n = 19$ spin-monomial KL span reduction, and PSDness of the $108$ exported integer $n = 18$ dual blocks are independently checked in zero-Mathlib pure-\texttt{Init} Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 Classical.choice}, \texttt{0 native\_decide}).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Permutation-invariant (PI) quantum error-correcting codes are subspaces $\mathcal{C} \subseteq \Sym^n(\C^2) \cong V_{n/2}$ of the $(n+1)$-dimensional symmetric subspace of $n$ qubits~\cite{PollatsekRuskai2004,Ouyang2014}. Because $\Sym^n(\C^2)$ is spanned by the Dicke states $\ket{D_k^n}$ ($0 \le k \le n$), PI codes are invariant under arbitrary qubit permutations, yield natural constructions for deletion and spontaneous-decay channels under appropriate spacing conditions~\cite{Ouyang2014,AydinAlekseyevBarg2024}, and correspond directly to spin-$n/2$ bosonic encodings. An $((n, K, d))$ permutation-invariant code is a $K$-dimensional complex subspace $\mathcal{C} \subseteq \Sym^n(\C^2)$ with orthogonal projector $P$ satisfying the Knill--Laflamme error-correction conditions~\cite{KnillLaflamme1997} for all Pauli operators $E \in \mathcal{P}_n$ of weight $\mathrm{wt}(E) \le d - 1$:
+\begin{equation}
+  \label{eq:kl-general}
+  P E P = \lambda(E)\, P, \qquad \lambda(E) = \frac{1}{K} \Tr(P E) \in \C.
+\end{equation}
+A code of distance $d = 2t + 1$ corrects up to $t$ arbitrary single-qubit errors. For encoding a single logical qubit ($K = 2$), a natural extremal question originating with Pollatsek and Ruskai~\cite{PollatsekRuskai2004} is to determine the exact minimal blocklength
+\begin{equation}
+  n_{\min}^{\mathrm{PI}}(t) := \min\bigl\{ n \in \mathbb{N} : \exists\, \text{complex } ((n, 2, 2t+1)) \text{ PI code in } \Sym^n(\C^2) \bigr\}.
+\end{equation}
+
+Successive upper and lower bounds have progressively narrowed $n_{\min}^{\mathrm{PI}}(t)$ (Table~\ref{tab:history}). Pollatsek and Ruskai~\cite{PollatsekRuskai2004} constructed the first $((7, 2, 3))$ code and ruled out shorter codes under real, odd-length, and parity-support assumptions. Ouyang~\cite{Ouyang2014} introduced the explicit \emph{gnu} family of length $(2t+1)^2$ ($n = 9, 25, 49$ for $t = 1, 2, 3$). Aydin, Alekseyev, and Barg~\cite{AydinAlekseyevBarg2024} improved the general closed-form upper bound to $4t^2 + 2t + 1$ ($n = 21$ at $t = 2$, $n = 43$ at $t = 3$) and reported in Section~7 a real parity-separated $n = 19$ solution obtained via the exact Gr\"obner-basis real-root isolation library \texttt{msolve}. In March 2026, Bond, Min\'a\v{r}, Ozols, Safavi-Naini, and Visnevskyi~\cite{Bond2026Mar} conducted large-scale complex numerical optimization (up to $1{,}000$ random initializations per length), reporting candidate solutions at $n = 7, 19, 37$ for $t = 1, 2, 3$ and conjecturing $n_{\min}^{\mathrm{PI}}(t) = 3t^2 + 3t + 1$.
+
+On the lower-bound side, Kubischta and Teixeira~\cite{KubischtaTeixeira2026} introduced intrinsic $\SU(2)$ quantum weight enumerators and MacWilliams linear programming (LP), and Teixeira~\cite{Teixeira2026} derived the closed-form Racah ${}_4F_3$ intrinsic MacWilliams transform $M^{(n)}$. This intrinsic LP unconditionally established $n_{\min}^{\mathrm{PI}}(1) = 7$ over all complex codes, but at $t = 2$ ($d = 5$) it left $n = 18$ feasible, yielding only $n_{\min}^{\mathrm{PI}}(2) \in \{18, 19\}$, and at $t = 3$ ($d = 7$) it left $n = 32$ feasible ($n_{\min}^{\mathrm{PI}}(3) \ge 32$). Neither~\cite{KubischtaTeixeira2026} nor~\cite{Teixeira2026} adjoined the $\SU(2)$ spin-projector time-reversal shadow or a three-copy rank-2 SDP relaxation. Very recently, van Meer, Visnevskyi, Bond, Min\'a\v{r}, Ozols, and Safavi-Naini~\cite{vanMeer2026Dec} proved asymptotic scaling laws for minimal blocklengths of symmetric codes up to constant factors, leaving the exact finite-length question $n_{\min}^{\mathrm{PI}}(2) \in \{18, 19\}$ open.
+
+\begin{table}[t]
+\centering
+\caption{Progress on the minimal blocklength $n_{\min}^{\mathrm{PI}}(t)$ of $((n, 2, 2t+1))$ permutation-invariant qubit codes over all complex two-dimensional subspaces of $\Sym^n(\C^2)$. Entries marked (num.) come from uncertified floating-point optimization.}
+\label{tab:history}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Reference & $t = 1$ ($d=3$) & $t = 2$ ($d=5$) & $t = 3$ ($d=7$) \\
+\midrule
+Pollatsek--Ruskai (2004)~\cite{PollatsekRuskai2004} & $7$ (restricted) & -- & -- \\
+Ouyang \emph{gnu} codes (2014)~\cite{Ouyang2014} & $\le 9$ & $\le 25$ & $\le 49$ \\
+Aydin--Alekseyev--Barg (2024)~\cite{AydinAlekseyevBarg2024} & $\le 7$ & $\le 21$ (and $19$ via \texttt{msolve}) & $\le 43$ \\
+Bond et al.\ (Mar 2026)~\cite{Bond2026Mar} & $\le 7$ (num.) & $\le 19$ (num.) & $\le 37$ (num.) \\
+Kubischta--Teixeira (2026)~\cite{KubischtaTeixeira2026,Teixeira2026} & $= 7$ (uncond.) & $\ge 18$ & $\ge 32$ \\
+\textbf{This work (Dec 2026)} & $\mathbf{= 7}$ & $\mathbf{= 19}$ \textbf{(uncond.)} & $\mathbf{\ge 33}$ \textbf{(uncond.)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Over all complex two-dimensional subspaces of $\Sym^n(\C^2)$, with no reality, parity, or time-reversal assumptions, the minimal blocklength of a two-error-correcting permutation-invariant qubit code is
+\begin{equation}
+  n_{\min}^{\mathrm{PI}}(2) = 19.
+\end{equation}
+In addition, for three-error-correcting permutation-invariant qubit codes ($t = 3, d = 7$), no complex $((n, 2, 7))$ code exists for any $n \le 32$, so $33 \le n_{\min}^{\mathrm{PI}}(3) \le 43$ rigorously (with numerical candidate $n = 37$~\cite{Bond2026Mar}).
+\end{theorem}
+
+The obstruction at $n = 18$ is structurally instructive. Even after adjoining the $\SU(2)$ Rains time-reversal shadow (Section~\ref{sec:shadow}), which rules out all time-reversal-invariant $((18, 2, 5))$ codes and improves $n_{\min}^{\mathrm{PI}}(3)$ from $32$ to $33$, non-time-reversal-invariant complex enumerators remain LP-feasible at $n = 18$. Closing $n = 18$ therefore requires a three-copy, rank-sensitive semidefinite relaxation coupling the vanishing third exterior power $\Lambda^3(\mathcal{C}) = 0$ (for $K = 2$) with both third-copy partial-transpose positivity ($\PT_3 \succeq 0$) and exact three-copy Knill--Laflamme contractions ($\mathrm{KL}_3 = 0$). Rescaling the $\SU(2)$-coupled basis by exact rational Racah weights $w(a, t_L) \in \Q_{>0}$ removes every square root from the entire hierarchy, yielding an exact rational dual certificate of infeasibility at $n = 18$.
+
+\section{Intrinsic \texorpdfstring{$\SU(2)$}{SU(2)} Weight Enumerators and the Rains Shadow}
+\label{sec:shadow}
+
+Identify $\Sym^n(\C^2)$ with the spin-$j$ irreducible representation $V_j$ of $\SU(2)$, where $j = n/2$ and $\dim V_j = n + 1$, and let $P_{\mathrm{sym}} : (\C^2)^{\otimes n} \to \Sym^n(\C^2)$ be the orthogonal projection. Under the adjoint action of $\SU(2)$, the operator space decomposes into irreducible spherical tensor sectors
+\begin{equation}
+  \End(V_j) \cong V_j \otimes V_j^* \cong \bigoplus_{a=0}^{n} V_a.
+\end{equation}
+Let $\{T_{a,m} : 0 \le a \le n,\; -a \le m \le a\}$ be a Hilbert--Schmidt orthonormal spherical tensor basis satisfying $\Tr(T_{a,m}^\dagger T_{a',m'}) = \delta_{aa'}\delta_{mm'}$, $T_{0,0} = (n+1)^{-1/2} I_{n+1}$, and $T_{a,m}^\dagger = (-1)^m T_{a,-m}$. By Schur--Weyl duality, the compressions $P_{\mathrm{sym}} E P_{\mathrm{sym}}$ of all Pauli operators $E \in \mathcal{P}_n$ of weight at most $w$ span $\bigoplus_{a=0}^{\min(w, n)} V_a$~\cite{KubischtaTeixeira2026}. Consequently, a rank-$K$ orthogonal projector $P$ on $V_j$ defines an $((n, K, d))$ permutation-invariant code if and only if $P T_{b,m} P = K^{-1}\Tr(P T_{b,m})\, P$ for all $1 \le b \le \min(d - 1, n)$ and $-b \le m \le b$. In particular, for $n < d$, the weight-$\le (d - 1)$ Pauli compressions span all of $\End(V_j)$, forcing $P A P \propto P$ for every $A \in \End(V_j)$ and hence $\rank(P) \le 1 < 2$; more generally, the quantum Singleton bound~\cite{KnillLaflamme1997,Rains1999Nonbinary} implies $n \ge 2d - 1$ for every (possibly non-additive) $((n, 2, d))$ code.
+
+Following~\cite{KubischtaTeixeira2026,Teixeira2026}, define the intrinsic $\SU(2)$ weight enumerators
+\begin{equation}
+  A_a(P) := \frac{1}{K^2} \sum_{m=-a}^{a} \bigl|\Tr(P T_{a,m})\bigr|^2 \ge 0,
+  \qquad
+  B_b(P) := \frac{1}{K} \sum_{m=-b}^{b} \Tr\bigl(P T_{b,m} P T_{b,m}^\dagger\bigr) \ge 0.
+\end{equation}
+Direct evaluation gives $A_0(P) = B_0(P) = (n+1)^{-1}$, $\sum_{a=0}^{n} A_a(P) = K^{-1}$, and exact expansion of the Frobenius norm yields
+\begin{equation}
+  B_b(P) - A_b(P) = \frac{1}{K} \sum_{m=-b}^{b} \Bigl\| P T_{b,m} P - \frac{\Tr(P T_{b,m})}{K}\, P \Bigr\|_F^2 \ge 0,
+\end{equation}
+with equality $B_b(P) = A_b(P)$ if and only if $P$ satisfies~\eqref{eq:kl-general} on all rank-$b$ spherical tensors. Teixeira~\cite{Teixeira2026} proved the exact intrinsic MacWilliams transform $B_b(P) = K \sum_{a=0}^{n} M_{b,a}^{(n)} A_a(P)$, where $M^{(n)}$ is the rational involutory Racah matrix ($(M^{(n)})^2 = I_{n+1}$)
+\begin{equation}
+  \label{eq:racah-M}
+  M_{b,a}^{(n)} = \frac{2b+1}{n+1} \,{}_4F_3\!\left(\begin{matrix}-b,\, b+1,\, -a,\, a+1 \\ 1,\, -n,\, n+2\end{matrix};\, 1\right)
+  = \frac{2b+1}{n+1} \sum_{k=0}^{\min(a,b)} (-1)^k \frac{\binom{b+k}{k}\binom{b}{k}\binom{a+k}{k}\binom{a}{k}}{\binom{n}{k}\binom{n+1+k}{k}}.
+\end{equation}
+
+We now adjoin the $\SU(2)$ analogue of the Rains quantum shadow~\cite{Rains1998,Rains1999} (where Rains's $Y$-conjugation on qubits is replaced by spin-$j$ time reversal on $V_j$). Let $\Pi_{V_b}$ denote the orthogonal projector onto the spin-$b$ irreducible summand $V_b \subseteq V_j \otimes V_j$ ($0 \le b \le n$). Let $\Theta = U_Y \mathcal{K}$ be the antiunitary time-reversal operator on $V_j$, where $U_Y = e^{-i\pi J_y}$ acts in the Condon--Shortley Dicke basis by $U_Y \ket{j, m} = (-1)^{j-m}\ket{j, -m}$ and $\mathcal{K}$ is complex conjugation, and set $\widetilde{P} := \Theta P \Theta^{-1} = U_Y P^T U_Y^\dagger$.
+
+\begin{theorem}[$\SU(2)$ Rains Time-Reversal Shadow and Exact Farkas Bounds]
+\label{thm:shadow-lp}
+For every rank-$K$ orthogonal projector $P$ on $V_{n/2} \cong \Sym^n(\C^2)$ and every $0 \le b \le n$, the spin-projector shadow $S_b(P) := K^{-1} \Tr(\Pi_{V_b}(P \otimes P))$ satisfies the exact identity
+\begin{equation}
+  \label{eq:shadow-id}
+  S_b(P) = K \sum_{a=0}^{n} (-1)^a M_{b,a}^{(n)} A_a(P) \ge 0,
+  \qquad
+  (-1)^a A_a(P) = \frac{1}{K} \sum_{b=0}^{n} M_{a,b}^{(n)} S_b(P).
+\end{equation}
+In particular, $S_0(P) = (K(n+1))^{-1}\Tr(P \widetilde{P}) = (n+1)^{-1}(1 - 2K \sum_{\text{odd } a} A_a(P)) \in [0, (n+1)^{-1}]$, with $S_0(P) = (n+1)^{-1}$ if and only if $P$ is time-reversal-invariant ($P = \widetilde{P}$), equivalently $A_a(P) = 0$ for all odd $a$.
+
+Combining the quantum Singleton bound ($n \ge 2d - 1$, covering all $n < d$) with~\eqref{eq:shadow-id} and the intrinsic Racah--MacWilliams LP yields $44$ exact integer Farkas certificates plus an exact rational dual bound proving unconditionally:
+\begin{enumerate}
+  \item $n_{\min}^{\mathrm{PI}}(1) \ge 7$ (all $n \in \{1,\dots,6\}$ excluded at $d = 3$);
+  \item $n_{\min}^{\mathrm{PI}}(2) \ge 18$ (all $n \in \{1,\dots,17\}$ excluded at $d = 5$);
+  \item no time-reversal-invariant $((18, 2, 5))$ PI code exists; moreover, every feasible $((18,2,5))$ enumerator satisfies the exact rational dual lower bound
+  \begin{equation}
+    \label{eq:n18-odd-cert}
+    \sum_{\text{odd } a} A_a(P) \ge \frac{397{,}107}{1{,}900{,}000} \approx 0.209004 > 0,
+    \qquad
+    S_0(P) \le \frac{77{,}893}{9{,}025{,}000} \approx 0.008631 < \frac{1}{19};
+  \end{equation}
+  \item $n_{\min}^{\mathrm{PI}}(3) \ge 33$ (all $n \in \{1,\dots,32\}$ excluded at $d = 7$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Positivity $S_b(P) = K^{-1}\Tr(\Pi_{V_b}(P \otimes P)) \ge 0$ is immediate from $\Pi_{V_b} \succeq 0$ and $P \otimes P \succeq 0$. Define the $\SU(2)$-equivariant Hilbert--Schmidt isometry (realignment / vectorization map) $\Phi : \End(V_j) \xrightarrow{\sim} V_j \otimes V_j$ by $\Phi(\ket{j,m_1}\bra{j,m_2}) := \ket{j,m_1} \otimes U_Y \ket{j,m_2}$. As proved in detail in Appendix~\ref{app:shadow}, $\Phi$ maps the orthonormal spherical tensor basis $\{T_{b,m}\}_{m=-b}^{b}$ onto an orthonormal basis of $V_b \subseteq V_j \otimes V_j$, so $\Pi_{V_b} = \sum_{m=-b}^{b} \ket{\Phi(T_{b,m})}\bra{\Phi(T_{b,m})}$, and the realignment trace identity gives
+\begin{equation}
+  \Tr\bigl(\Pi_{V_b}(P \otimes P)\bigr) = \sum_{m=-b}^{b} \Tr\bigl(P T_{b,m} \widetilde{P} T_{b,m}^\dagger\bigr).
+\end{equation}
+Expanding $P = \sum_{a,m} c_{a,m} T_{a,m}$ with $c_{a,m} = \Tr(P T_{a,m}^\dagger)$, time-reversal conjugation acts on rank-$a$ spherical tensors by $\Theta T_{a,m} \Theta^{-1} = (-1)^a T_{a,m}^\dagger$, whence $\widetilde{P} = \sum_{a,m} (-1)^a c_{a,m} T_{a,m}$. Applying Schur's lemma $\sum_{m'=-b}^{b} T_{b,m'} T_{a,m} T_{b,m'}^\dagger = M_{b,a}^{(n)} T_{a,m}$~\cite{Teixeira2026} and orthogonality of $\{T_{a,m}\}$ gives~\eqref{eq:shadow-id}; multiplying by $M^{(n)}$ and using $(M^{(n)})^2 = I_{n+1}$ gives the inverse identity. At $b = 0$, $\Pi_{V_0} = \ket{\Phi^-}\bra{\Phi^-}$ with $\ket{\Phi^-} = (n+1)^{-1/2}\sum_{m=-j}^{j}(-1)^{j-m}\ket{j,m}\ket{j,-m}$, so $S_0(P) = (K(n+1))^{-1}\Tr(P\widetilde{P}) \le (n+1)^{-1}$ with equality if and only if $\|P - \widetilde{P}\|_F^2 = 2K - 2\Tr(P\widetilde{P}) = 0$, i.e., $P = \widetilde{P}$. Since $M_{0,a}^{(n)} = (n+1)^{-1}$ and $\sum_a A_a = K^{-1}$, we obtain $S_0(P) = (n+1)^{-1}(1 - 2K\sum_{\text{odd } a} A_a)$, which equals $(n+1)^{-1}$ if and only if $A_a(P) = 0$ for all odd $a$.
+
+Cases $n < d$ are excluded by the quantum Singleton bound $n \ge 2d - 1$ for $K = 2$~\cite{KnillLaflamme1997,Rains1999Nonbinary} (equivalently by the elementary rank argument above). For all $44$ remaining cases in items (1)--(4), explicit integer Farkas vectors $(y, u)$ with $u \ge 0$, $E^T y - G^T u \ge 0$, and $b^T y < 0$ are archived in \texttt{certs/farkas\_certs.json} and verified independently in exact-$\Q$ Python (\texttt{scripts/verify\_zero\_float.py}, also checking $(M^{(n)})^2 = I$) and inside the Lean~4.36.0 kernel (\texttt{PIN19/RacahLP.lean}, where all $44$ certificates pass the kernel-verified predicate \texttt{checkFarkas}, and \texttt{cert\_d5\_n18\_tri} is instantiated directly with the generic \texttt{OrdCommRing} theorem \texttt{PIN19.farkas\_infeasible}). The exact rational bound~\eqref{eq:n18-odd-cert} is certified by a dual feasible vector $(y, u)$ with $u \ge 0$ (whose sole active inequality multiplier is $u_{21} > 0$, corresponding to the spin-$7$ shadow constraint $S_7(P) \ge 0$), $A_{\mathrm{eq}}^T y + A_{\mathrm{ge}}^T u \le c_{\mathrm{odd}}$ entrywise, and $b_{\mathrm{eq}}^T y = 397{,}107/1{,}900{,}000$, archived in \texttt{certs/n18\_odd\_bound\_cert.json} and verified in exact $\Q$ by \texttt{scripts/verify\_zero\_float.py}.
+\end{proof}
+
+\begin{remark}
+At $d = 7$, the plain Racah--MacWilliams LP without the shadow inequalities $S_b \ge 0$ is feasible at $n = 32$ and yields only $n_{\min}^{\mathrm{PI}}(3) \ge 32$. Adjoining the $\SU(2)$ Rains shadow~\eqref{eq:shadow-id} eliminates $n = 32$ directly at the LP level, improving the rigorous three-error window to $33 \le n_{\min}^{\mathrm{PI}}(3) \le 43$ (using the explicit $Q_{6,3,6,-}$ code of~\cite{AydinAlekseyevBarg2024}; numerical optimization by Bond et al.~\cite{Bond2026Mar} found a candidate at $n = 37$).
+\end{remark}
+
+\section{Square-Root-Free \texorpdfstring{$\SU(2) \times S_3$}{SU(2) x S3} Three-Copy Rank-2 SDP}
+\label{sec:sdp}
+
+Theorem~\ref{thm:shadow-lp} shows that any hypothetical $((18, 2, 5))$ PI code must violate time-reversal invariance substantially ($\sum_{\text{odd } a} A_a \ge 397{,}107/1{,}900{,}000$). To rule out all complex $((18, 2, 5))$ codes unconditionally, we lift to three copies ($P^{\otimes 3}$) and exploit the fact that a two-dimensional subspace has vanishing third exterior power $\Lambda^3(\mathcal{C}) = 0$.
+
+\subsection{Coupled \texorpdfstring{$\SU(2)$}{SU(2)} Decomposition and Complex-to-Real Reduction}
+Let $P$ be any complex rank-$K$ orthogonal projector on $V_j$ ($j = n/2$, $K = 2$) with distance $d$. Consider the $\SU(2)$-twirled three-copy operator
+\begin{equation}
+  X := \mathcal{T}_{\SU(2)}(P^{\otimes 3}) := \int_{\SU(2)} g^{\otimes 3} P^{\otimes 3} (g^\dagger)^{\otimes 3}\, dg
+  \;\in\; \End_{\SU(2)}(V_j^{\otimes 3}).
+\end{equation}
+Couple the first two copies into intermediate spin $a \in \{0, 1, \dots, n\}$ and then couple $V_a \otimes V_j$ into total spin $L = t_L / 2$, where $t_L \in \{n \bmod 2,\, (n \bmod 2) + 2,\, \dots,\, 3n\}$. For each $t_L$, the admissible intermediate spins are
+\begin{equation}
+  \mathcal{A}(t_L) := \bigl\{\, a \in \{0, 1, \dots, n\} : |2a - n| \le t_L \le 2a + n \,\bigr\},
+  \qquad m(t_L) := |\mathcal{A}(t_L)|.
+\end{equation}
+By Schur's lemma, $X$ decomposes into Hermitian positive semidefinite blocks $X_{\mathrm{orth}}^{(t_L)} \in \mathrm{Herm}_{m(t_L)}(\C)$ indexed by $a, a' \in \mathcal{A}(t_L)$, with normalization $\Tr(X) = \sum_{t_L} (t_L + 1) \Tr(X_{\mathrm{orth}}^{(t_L)}) = K^3$.
+
+\begin{lemma}[Complex-to-Real Averaging]
+\label{lem:complex-to-real}
+Every Clebsch--Gordan and Wigner $6j$ recoupling coefficient in the standard Condon--Shortley basis is real. Consequently, if a complex Hermitian block family $X_{\mathrm{orth}} = A + i B$ ($A^T = A$, $B^T = -B$) satisfies $X_{\mathrm{orth}} \succeq 0$, $\PT_3(X_{\mathrm{orth}}) \succeq 0$, and any collection of real-coefficient linear equalities and inequalities, then its real part $A = \mathrm{Re}(X_{\mathrm{orth}}) = \frac{1}{2}(X_{\mathrm{orth}} + X_{\mathrm{orth}}^T)$ is real symmetric, satisfies $A \succeq 0$ and $\PT_3(A) \succeq 0$, and satisfies all of the same real linear equalities and inequalities.
+\end{lemma}
+
+\begin{proof}
+For every real vector $u \in \R^m$, $u^T A u = u^\dagger (A + i B) u \ge 0$ because $u^T B u = 0$ for skew-symmetric $B$ (equivalently $\overline{X}_{\mathrm{orth}} \succeq 0$, so $A = \frac{1}{2}(X_{\mathrm{orth}} + \overline{X}_{\mathrm{orth}}) \succeq 0$). Since $\PT_3$ and every linear constraint in our hierarchy have real coefficients, applying the linear map $\mathrm{Re}(\cdot)$ preserves all constraints and $\PT_3(A) = \mathrm{Re}(\PT_3(X_{\mathrm{orth}})) \succeq 0$. This reduction is formalized constructively in \texttt{PIN19.complex\_to\_real\_averaging}.
+\end{proof}
+
+\subsection{Positive Diagonal Racah Rescaling and Exact Rationalization}
+In the orthonormal coupled basis, the recoupling matrix $U_{\mathrm{orth}}^{(t_L)}$ swapping $((1,2),3) \leftrightarrow (1,(2,3))$ carries Wigner $6j$ symbols, which involve square roots of factorials. We eliminate every square root via an exact positive diagonal congruence.
+
+Define the rational triangle factor for nonnegative integers $(t_1, t_2, t_3)$ satisfying $t_1 + t_2 + t_3 \equiv 0 \pmod 2$ and the triangle inequalities (with $s = (t_1+t_2+t_3)/2$):
+\begin{equation}
+  \Delta_{\mathrm{sq}}(t_1, t_2, t_3) := \frac{(s - t_1)!\,(s - t_2)!\,(s - t_3)!}{(s + 1)!} \in \Q_{>0}.
+\end{equation}
+The Wigner $6j$ symbol factors as $\begin{Bmatrix} t_1/2 & t_2/2 & t_3/2 \\ t_4/2 & t_5/2 & t_6/2 \end{Bmatrix} = \sqrt{\prod_{r=1}^{4} \Delta_{\mathrm{sq}}^{(r)}} \cdot W_{\mathrm{rat}}(t_1, t_2, t_3; t_4, t_5, t_6)$, where $W_{\mathrm{rat}} \in \Q$ is the standard finite Racah alternating sum of factorial quotients~\cite{Racah1942}.
+
+\begin{lemma}[Square-Root-Free Rationalized Basis]
+\label{lem:rational-rescaling}
+For each $t_L$ and $a \in \mathcal{A}(t_L)$, define the strictly positive rational weight
+\begin{equation}
+  w(a, t_L) := (2a + 1)\, \Delta_{\mathrm{sq}}(n, n, 2a)\, \Delta_{\mathrm{sq}}(2a, n, t_L) \in \Q_{>0},
+\end{equation}
+and set $\widehat{X}^{(t_L)}_{a,a'} := \sqrt{w(a, t_L)\, w(a', t_L)}\, X_{\mathrm{orth}}^{(t_L)}(a, a')$. Then:
+\begin{enumerate}
+  \item $\widehat{X}^{(t_L)} \succeq 0 \iff X_{\mathrm{orth}}^{(t_L)} \succeq 0$, since $\widehat{X}^{(t_L)} = D^{(t_L)} X_{\mathrm{orth}}^{(t_L)} D^{(t_L)}$ with $D^{(t_L)} = \mathrm{diag}(\sqrt{w(a, t_L)}) \succ 0$.
+  \item The similarity-transformed recoupling matrix $\widehat{U}^{(t_L)} := D^{(t_L)} U_{\mathrm{orth}}^{(t_L)} (D^{(t_L)})^{-1}$ is purely rational and involutory ($(\widehat{U}^{(t_L)})^2 = I$), with entries
+  \begin{equation}
+    \widehat{U}^{(t_L)}_{a, a'} = (-1)^{(3n + t_L)/2}\, w(a, t_L)\, W_{\mathrm{rat}}(n, n, 2a;\, n, t_L, 2a') \in \Q.
+  \end{equation}
+  \item The coupled-basis signed involutions $F_{12} = \mathrm{diag}((-1)^{n-a})$, $\widehat{F}_{23}^{(t_L)} = \widehat{U}^{(t_L)} F_{12} \widehat{U}^{(t_L)}$, $\widehat{F}_{13}^{(t_L)} = F_{12} \widehat{F}_{23}^{(t_L)} F_{12}$, and the three-copy antisymmetrizer
+  \begin{equation}
+    \widehat{P}_{\Lambda^3}^{(t_L)} = \frac{1}{6}\bigl(I - F_{12} - \widehat{F}_{23}^{(t_L)} - \widehat{F}_{13}^{(t_L)} + F_{12}\widehat{F}_{23}^{(t_L)} + \widehat{F}_{23}^{(t_L)} F_{12}\bigr)
+  \end{equation}
+  are all exact rational matrices satisfying $(\widehat{F}_{23}^{(t_L)})^2 = I$ and $(\widehat{P}_{\Lambda^3}^{(t_L)})^2 = \widehat{P}_{\Lambda^3}^{(t_L)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In the orthonormal coupled basis,
+\begin{equation*}
+  U_{\mathrm{orth}}^{(t_L)}(a, a') = (-1)^{(3n+t_L)/2}\sqrt{(2a+1)(2a'+1)}
+  \begin{Bmatrix} j & j & a \\ j & L & a' \end{Bmatrix}.
+\end{equation*}
+Multiplying on the left by $\sqrt{w(a,t_L)}$ and on the right by $1/\sqrt{w(a',t_L)}$ cancels $\sqrt{w(a',t_L)}$ identically and squares $\sqrt{w(a,t_L)}$ into $w(a, t_L) \in \Q_{>0}$. Involution $(\widehat{U}^{(t_L)})^2 = I$ follows from $(U_{\mathrm{orth}}^{(t_L)})^2 = I$ and similarity invariance, which immediately implies $(\widehat{F}_{23}^{(t_L)})^2 = I$, while $(\widehat{P}_{\Lambda^3}^{(t_L)})^2 = \widehat{P}_{\Lambda^3}^{(t_L)}$ follows from the $S_3$ braid relation $F_{12}\widehat{F}_{23}F_{12} = \widehat{F}_{23}F_{12}\widehat{F}_{23}$ and provides an independent verification of the $6j$ phases.
+\end{proof}
+
+\subsection{Parity-Block Splitting and Six Exact Constraint Families}
+Because $P^{\otimes 3}$ is $S_3$-symmetric, it commutes with $F_{12}$, so $F_{12} \widehat{X}^{(t_L)} F_{12} = \widehat{X}^{(t_L)}$. Since $F_{12}$ is diagonal with entries $(-1)^{n-a}$, every cross-parity entry ($a \not\equiv a' \pmod 2$) vanishes identically (formalized in \texttt{PIN19.parity\_block\_vanish}). Each spin sector $t_L$ therefore splits into two parity-pure symmetric subblocks $\widehat{X}^{(t_L, 0)}$ ($a$ even) and $\widehat{X}^{(t_L, 1)}$ ($a$ odd). At $n = 18$, sectors $t_L = 0$ ($a = 9$) and $t_L = 54$ ($a = 18$) are single-parity, so the $28$ spin sectors split into $2 \cdot 28 - 2 = 54$ parity-pure blocks of size at most $10 \times 10$ (attained at $t_L = 18$), giving $1{,}000$ real symmetric variables.
+
+We impose six families of exact rational constraints on $\widehat{X}$ (complete first-principles derivations with all phases are given in Appendix~\ref{app:derivations}):
+\begin{enumerate}
+  \item \emph{$S_3$ swap invariance:} $\widehat{F}_{23}^{(t_L)} \widehat{X}^{(t_L)} (\widehat{F}_{23}^{(t_L)})^T = \widehat{X}^{(t_L)}$ for every $t_L$ (including all cross-parity entries of the left-hand side, which must vanish).
+  \item \emph{Rank-2 antisymmetrizer annihilation:} Because $\rank(P) = K = 2 < 3$, the third exterior power $\Lambda^3(\mathcal{C})$ vanishes, so $P_{\Lambda^3} P^{\otimes 3} = 0$, giving $\widehat{P}_{\Lambda^3}^{(t_L)} \widehat{X}^{(t_L)} = 0$ for every $t_L$.
+  \item \emph{Normalization:} $\sum_{t_L} \sum_{a \in \mathcal{A}(t_L)} \frac{t_L + 1}{w(a, t_L)} \widehat{X}^{(t_L)}_{a,a} = K^3$.
+  \item \emph{Idempotence partial trace ($P^2 = P$) and two-copy enumerator / shadow link:} Tracing out the third copy of $(F_{23} - K^{-1} I) P^{\otimes 3}$ gives $\Tr_3(F_{23} P^{\otimes 3}) = P \otimes P^2 = P \otimes P = K^{-1} \Tr_3(P^{\otimes 3})$. Projecting onto $V_a \subseteq V_j \otimes V_j$ yields, for every $a \in \{0, \dots, n\}$,
+  \begin{equation}
+    \sum_{t_L:\, a \in \mathcal{A}(t_L)} \frac{t_L + 1}{w(a, t_L)} \bigl(\widehat{F}_{23}^{(t_L)} \widehat{X}^{(t_L)}\bigr)_{a,a}
+    = \frac{1}{K} \sum_{t_L:\, a \in \mathcal{A}(t_L)} \frac{t_L + 1}{w(a, t_L)} \widehat{X}^{(t_L)}_{a,a},
+  \end{equation}
+  while the two-copy shadow is recovered linearly as $S_a = K^{-2} \sum_{t_L} \frac{t_L + 1}{w(a, t_L)} \widehat{X}^{(t_L)}_{a,a}$. From $S_a$ we define $A_a = (-1)^a K^{-1} \sum_c M_{a,c}^{(n)} S_c$ and $B_b = K \sum_a M_{b,a}^{(n)} A_a$, imposing $A_0 = (n+1)^{-1}$, $B_b - A_b = 0$ ($1 \le b < d$), $A_a \ge 0$ ($0 \le a \le n$), and $B_b - A_b \ge 0$ ($d \le b \le n$).
+  \item \emph{Exact three-copy Knill--Laflamme contractions ($\mathrm{KL}_3$):} For any rank-$b$ spherical tensor $T_{b,q}$ with $1 \le b \le d - 1$, condition~\eqref{eq:kl-general} implies
+  \begin{align}
+    \Tr_1\!\bigl((T_{b,q} \otimes I) F_{12} (P \otimes P)\bigr)
+    &= P T_{b,q} P = \lambda_{b,q} P \nonumber \\
+    &= K^{-1}\Tr(P T_{b,q})\, P = \Tr_1\!\bigl((T_{b,q} \otimes I) K^{-1} (P \otimes P)\bigr),
+  \end{align}
+  so $\Tr_1\!\bigl((T_{b,q} \otimes I_{23}) (F_{12} - K^{-1} I) P^{\otimes 3}\bigr) = 0$ identically as an operator on copies $(2, 3)$. Pairing with the $\SU(2)$-invariant rank-$b$ scalar contraction on copies $(2,3)$ (Appendix~\ref{app:kl3}) yields, with $\widehat{Z}^{(t_L)} := \widehat{U}^{(t_L)} (F_{12} - K^{-1} I) \widehat{X}^{(t_L)} (\widehat{U}^{(t_L)})^T$, for every $1 \le b \le d - 1$ and every admissible pair $(c, c')$ with $|c - c'| \le b \le c + c'$, the exact real-linear rational equation (to which Lemma~\ref{lem:complex-to-real} applies directly):
+  \begin{equation}
+    \label{eq:kl3-rat}
+    \sum_{t_L:\, c, c' \in \mathcal{A}(t_L)} (-1)^{(t_L + n)/2}\, (t_L + 1)\, W_{\mathrm{rat}}(n, n, 2b;\, 2c, 2c', t_L)\, \widehat{Z}^{(t_L)}_{c, c'} = 0.
+  \end{equation}
+  \item \emph{Third-copy partial transpose positivity ($\PT_3 \succeq 0$):} Because $P \succeq 0$ implies $P^T \succeq 0$, the conjugated third-copy partial transpose $(I \otimes I \otimes U_Y)(P \otimes P \otimes P^T)(I \otimes I \otimes U_Y^\dagger)$ is $\SU(2)$-equivariant and positive semidefinite. Defining the positive rational congruence scale $s_{\mathrm{pt}}(a, t_{L'}) := \sqrt{(2a+1)\Delta_{\mathrm{sq}}(n,n,2a)/\Delta_{\mathrm{sq}}(2a,n,t_{L'})} > 0$, the rescaled block $\widehat{X}_{\mathrm{pt3}}^{(t_{L'})} = \mathrm{diag}(s_{\mathrm{pt}}) X_{\mathrm{pt3,orth}}^{(t_{L'})} \mathrm{diag}(s_{\mathrm{pt}})$ is purely rational, preserves parity blocks $(a, a')$, and satisfies (Appendix~\ref{app:pt3}):
+  \begin{equation}
+    \label{eq:pt3-rat}
+    \bigl(\widehat{X}_{\mathrm{pt3}}^{(t_{L'})}\bigr)_{a, a'}
+    = \sum_{t_L:\, a, a' \in \mathcal{A}(t_L)} (-1)^{a + a' + n}\, (t_L + 1)\, W_{\mathrm{rat}}(2a, n, t_L;\, 2a', n, t_{L'})\, \widehat{X}^{(t_L)}_{a, a'}.
+  \end{equation}
+  Thus $\widehat{X}_{\mathrm{pt3}}^{(t_{L'}, \mathrm{par})} \succeq 0$ for every parity block $(t_{L'}, \mathrm{par})$ (note that $a + a'$ is even on every parity-pure block, so $(-1)^{a + a' + n} = (-1)^n$ on the active variables).
+\end{enumerate}
+
+\subsection{Exact Rational Dual Certification at \texorpdfstring{$n = 18$}{n = 18}, Soundness Witnesses, and Ablation}
+Write the primal system compactly over the $54$ parity-pure symmetric blocks $\widehat{X} = (\widehat{X}_b)_{b=1}^{54}$ as $\mathcal{A}_{\mathrm{eq}}(\widehat{X}) = b_{\mathrm{eq}}$, $\mathcal{A}_{\mathrm{ub}}(\widehat{X}) \ge 0$, $\widehat{X}_b \succeq 0$, and $\PT_3(\widehat{X})_b \succeq 0$. Its dual infeasibility system seeks $(y, \lambda, W, Z)$ with $\lambda \ge 0$, $W_b \succeq 0$, $Z_b \succeq 0$,
+\begin{equation}
+  \label{eq:dual-sdp}
+  \mathcal{A}_{\mathrm{eq}}^*(y) - \mathcal{A}_{\mathrm{ub}}^*(\lambda) - \PT_3^*(W) = Z,
+  \qquad
+  \langle y, b_{\mathrm{eq}} \rangle < 0.
+\end{equation}
+If~\eqref{eq:dual-sdp} holds, then any primal feasible $\widehat{X}$ yields the contradiction
+\begin{equation}
+  0 \le \sum_{b} \langle Z_b, \widehat{X}_b \rangle + \langle \lambda, \mathcal{A}_{\mathrm{ub}}(\widehat{X}) \rangle + \sum_{b} \langle W_b, \PT_3(\widehat{X})_b \rangle = \langle y, b_{\mathrm{eq}} \rangle < 0.
+\end{equation}
+
+\begin{theorem}[Unconditional Impossibility of $((18, 2, 5))$ PI Codes]
+\label{thm:n18-sdp}
+No complex two-dimensional subspace of $\Sym^{18}(\C^2)$ has quantum distance $d \ge 5$.
+\end{theorem}
+
+\begin{proof}
+Suppose a complex $((18, 2, 5))$ PI code projector $P$ exists. By Lemmas~\ref{lem:complex-to-real} and~\ref{lem:rational-rescaling} and Appendix~\ref{app:derivations}, the rationalized real symmetric moment blocks $\widehat{X} = (\widehat{X}_b)_{b=1}^{54}$ satisfy the primal three-copy SDP constraints above. In \texttt{certs/n18\_dual\_sdp\_cert.json} ($35.6\text{ KB}$), we exhibit an explicit dyadic rational dual certificate ($830$ active equality multipliers $y$ and $33$ nonnegative inequality multipliers $\lambda \ge 0$, together with $54$ symmetric rational blocks $W_b$, all stored with at most $16$-bit mantissas). Exact rational arithmetic in \texttt{scripts/verify\_zero\_float.py} (\texttt{AST=(0,0,0)}, rejecting floating-point JSON tokens) independently constructs all Wigner $6j$ blocks from integer factorials, checks $(\widehat{U}^{(t_L)})^2 = I$, $(\widehat{F}_{23}^{(t_L)})^2 = I$, and $(\widehat{P}_{\Lambda^3}^{(t_L)})^2 = \widehat{P}_{\Lambda^3}^{(t_L)}$ on all $28$ spin sectors, verifies
+\begin{equation}
+  \langle y, b_{\mathrm{eq}} \rangle = -\frac{622{,}601}{622{,}592} \approx -1.0000144557 < 0,
+\end{equation}
+verifies exact rational $LDL^T$ strict positive definiteness ($D_i > 0$ in $\Q$) on all $54$ blocks $W_b$, assembles the exact $159{,}645$-term rational adjoint $Z = \mathcal{A}_{\mathrm{eq}}^*(y) - \mathcal{A}_{\mathrm{ub}}^*(\lambda) - \PT_3^*(W)$ in $\Q$, and verifies exact rational $LDL^T$ strict positive definiteness on all $54$ blocks $Z_b$. Independently, universal multi-block weak duality over any \texttt{OrdCommRing} instance is proved constructively in \texttt{PIN19.block\_sdp\_infeasible}, and positive semidefiniteness of all $108$ exported integer-cleared dual blocks ($54$ $W_b$ and $54$ $Z_b$) is kernel-verified via congruence-SDD factorizations $C_b M_b = L_b S_b L_b^T$ ($C_b > 0$, $S_b$ symmetric diagonally dominant) in \texttt{PIN19/N18DualCert.lean} (without instantiating the $159{,}645$-term adjoint inside Lean; see Section~\ref{sec:verification}). Hence no primal feasible $\widehat{X}$ exists.
+\end{proof}
+
+To test the implementation of every sign, parity phase, and normalization in the exact rational builder \texttt{build\_rational\_}\allowbreak\texttt{system\_exact} across odd and even $n$, real and genuinely complex non-TRI subspaces, and both $d = 3$ and $d = 5$ (exercising $\mathrm{KL}_3$ rows for $b = 1, 2, 3, 4$), we run five independent soundness witnesses: three complex non-TRI fixtures in \texttt{soundness\_witnesses.json}, the certified $((19, 2, 5))$ code from \texttt{n19\_code\_krawczyk.json}, and the exact closed-form $((7, 2, 3))$ Pollatsek--Ruskai code in \texttt{verify\_mpmath\_iv.py} (Table~\ref{tab:soundness}). Witness~(3) tests all $2{,}686$ code-independent equations and all $54$ $\PT_3$ blocks at the exact certificate blocklength $n = 18$ on a genuinely complex non-TRI rank-2 projector (no $\mathrm{KL}_3$ rows apply at $n = 18$, since no $((18,2,5))$ code exists), while witnesses~(4) and~(5) cover all $d = 5$ $\mathrm{KL}_3$ equations ($b = 1, 2, 3, 4$) across odd and even $n$ (witness~(5) is a numerical float-precision $((20, 2, 5))$ test fixture). In addition, \texttt{verify\_soundness\_witnesses.py} performs a direct two-sided blockwise equality test of~\eqref{eq:pt3-rat} against explicitly constructed uncoupled operators $\widetilde{\PT}_3(P^{\otimes 3}) = (I \otimes I \otimes U_Y)(P^{\otimes 3})^{\PT_3}(I \otimes I \otimes U_Y^\dagger)$ on random complex non-TRI rank-2 projectors at both even $n = 4$ ($12$ blocks, $35$ entries, $\max|\mathrm{Im}\,X| = 5.53 \times 10^{-3}$, max entrywise diff $4.86 \times 10^{-16}$) and odd $n = 5$ ($15$ blocks, $57$ entries, $\max|\mathrm{Im}\,X| = 4.87 \times 10^{-4}$, max entrywise diff $2.84 \times 10^{-16}$).
+
+\begin{table}[t]
+\centering
+\caption{Five independent multi-parity, multi-distance soundness witnesses checking the exact rational three-copy system directly against $P^{\otimes 3}$ (all verified in \texttt{tests/test\_all.py}, alongside two-sided $\widetilde{\PT}_3(P^{\otimes 3})$ block-equality tests at $n = 4, 5$). Row~1 reports the $45$-dps absolute residual; rows~2--5 report normalized relative residuals.}
+\label{tab:soundness}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Witness & Parity / Type & Eqs ($\mathrm{KL}_3$) & Max eq err & Min $\PT_3$ eig & $\max|\mathrm{Im}\,X|$ \\
+\midrule
+$((7, 2, 3))$ Pollatsek--Ruskai ($45$ dps) & Odd / real exact & $268$ ($52$) & $2.80 \times 10^{-45}$* & $-1.03 \times 10^{-47}$ & $0$ \\
+$((8, 2, 3))$ complex non-TRI (num.) & Even / complex & $360$ ($60$) & $7.60 \times 10^{-15}$ & $+2.00 \times 10^{-6}$ & $1.83 \times 10^{-7}$ \\
+$n = 18$ complex rank-2 projector & Even / complex (indep.) & $2{,}686$ ($0$) & $1.69 \times 10^{-14}$ & $+1.68 \times 10^{-4}$ & $3.29 \times 10^{-4}$ \\
+$((19, 2, 5))$ certified code (Thm.~\ref{thm:n19-exist}) & Odd / real ($b=1..4$) & $3{,}548$ ($420$) & $3.35 \times 10^{-14}$ & $-3.19 \times 10^{-17}$ & $0$ \\
+$((20, 2, 5))$ complex non-TRI (num.) & Even / complex ($b=1..4$) & $4{,}055$ ($444$) & $1.71 \times 10^{-14}$ & $+1.24 \times 10^{-7}$ & $6.20 \times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} records numerical Clarabel constraint ablation in \texttt{certs/ablation\_report.json} (from \texttt{build\_r2\_evidence.py}). For each relaxation, we solve the primal max-margin feasibility problem maximizing the minimum eigenvalue slack $s_{\min} \le 1$ subject to $\mathcal{A}_{\mathrm{eq}}(\widehat{X}) = b_{\mathrm{eq}}$, $\mathcal{A}_{\mathrm{ub}}(\widehat{X}) \ge 0$, $X_{\mathrm{orth}, b} \succeq s_{\min} I$, and (when active) the partial-transpose constraint $X_{\mathrm{pt3,orth}, b} \succeq s_{\min} I$. Because the rank-$2$ antisymmetrizer constraint $P_{\Lambda^3} X = 0$ forces exact zero eigenvalues on every spin block carrying an antisymmetric irrep, any feasible primal point satisfies $s_{\min} = 0$ identically; the four uncertified numerical feasibility rows attain $s_{\min} = 0$ within solver tolerance ($\pm 6 \times 10^{-13}$, including slight negative numerical noise at $-5.7 \times 10^{-13}$ and $-1.7 \times 10^{-13}$), whereas primal infeasibility forces either a strictly negative gap $s_{\min} = -6.91 \times 10^{-5}$ (eight orders of magnitude below solver tolerance at $n = 18$) or linear infeasibility of the equality and shadow inequalities alone (at $n = 6$).
+
+\begin{table}[t]
+\centering
+\caption{Constraint ablation for the $\SU(2) \times S_3$ three-copy rank-2 SDP (archived in \texttt{certs/ablation\_report.json}). Feasible entries report the Clarabel primal max-margin eigenvalue slack $s_{\min}$; infeasible entries are certified in exact $\Q$. Both $\PT_3 \succeq 0$ and $\mathrm{KL}_3 = 0$ are required to exclude $n = 18$.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Relaxation ($n, K, d$) & $\PT_3$ & $\mathrm{KL}_3$ & Status & Certified Dual / Primal $s_{\min}$ \\
+\midrule
+Racah LP $(18, 2, 5)$~\cite{KubischtaTeixeira2026} & No & No & Feasible (num.) & -- \\
+Shadow + Racah LP $(18, 2, 5)$ (Thm.~\ref{thm:shadow-lp}) & No & No & Feasible (non-TRI) & $\sum_{\text{odd } a} A_a \ge \frac{397{,}107}{1{,}900{,}000}$ ($\Q$) \\
+3-copy SDP $(18, 2, 5)$ (base) & No & No & Feasible (num.) & $s_{\min} = -5.72 \times 10^{-13}$ \\
+3-copy SDP $(18, 2, 5)$ ($\PT_3$ only) & Yes & No & Feasible (num.) & $s_{\min} = +9.98 \times 10^{-14}$ \\
+3-copy SDP $(18, 2, 5)$ ($\mathrm{KL}_3$ only) & No & Yes & Feasible (num.) & $s_{\min} = -1.73 \times 10^{-13}$ \\
+\textbf{3-copy SDP $(18, 2, 5)$ (full, Thm.~\ref{thm:n18-sdp})} & \textbf{Yes} & \textbf{Yes} & \textbf{Infeasible ($\Q$)} & $\mathbf{-622{,}601/622{,}592}$ ($s_{\min} = -6.91 \times 10^{-5}$) \\
+3-copy SDP $(19, 2, 5)$ (neg.\ control) & Yes & Yes & Feasible (num.) & $s_{\min} = +3.94 \times 10^{-13}$ \\
+3-copy SDP $(6, 2, 3)$ (benchmark) & Yes & Yes & Infeasible ($\Q$) & $-57{,}347/57{,}344$ (lin.\ infeasible) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Algebraic Reduction and Certified Existence at \texorpdfstring{$n = 19$}{n = 19}}
+\label{sec:n19}
+
+Aydin, Alekseyev, and Barg~\cite[Section~7]{AydinAlekseyevBarg2024} first established the upper bound $n_{\min}^{\mathrm{PI}}(2) \le 19$ by solving a real parity-separated $n = 19$ polynomial system using the exact Gr\"obner-basis real-root isolation software \texttt{msolve}. To make the present article completely self-contained with an independently verifiable certificate (avoiding external Gr\"obner computations), we prove an exact $\Q$-span reduction across all $34$ non-identity weight-$\le 4$ spin monomials (kernel-verified in Lean~4.36.0) together with a directed-rounding $95$-digit Krawczyk--Banach existence certificate on the same real parity-separated ansatz in $\Sym^{19}(\C^2)$:
+\begin{equation}
+  \label{eq:n19-ansatz}
+  \ket{c_0} = \sum_{\ell=0}^{9} c_\ell \ket{D_{2\ell}^{19}},
+  \qquad
+  \ket{c_1} = X^{\otimes 19} \ket{c_0} = \sum_{\ell=0}^{9} c_\ell \ket{D_{19 - 2\ell}^{19}},
+  \qquad c_\ell \in \R,\; \sum_{\ell=0}^{9} c_\ell^2 = 1.
+\end{equation}
+Because $\ket{c_0}$ has strictly even Hamming weights and $\ket{c_1}$ has strictly odd Hamming weights, $\braket{c_0}{c_1} = 0$ identically. Introducing the binomial-rescaled amplitudes $a_\ell := c_\ell / \sqrt{\binom{19}{2\ell}}$ (equivalently $\ket{c_0} \propto \sum_{\ell=0}^{9} a_\ell \ket{u_{2\ell}}$ in the unnormalized Hamming-weight basis $\ket{u_k} := \sqrt{\binom{19}{k}}\ket{D_k^{19}} = \sum_{|x|=k}\ket{x}$), the spin-$19/2$ generators act with purely rational matrix elements:
+\begin{equation}
+  J_z \ket{u_k} = \Bigl(\frac{19}{2} - k\Bigr)\ket{u_k}, \qquad
+  J_+ \ket{u_k} = (20 - k)\ket{u_{k-1}}, \qquad
+  J_- \ket{u_k} = (k + 1)\ket{u_{k+1}},
+\end{equation}
+with inner product $\braket{u_r}{u_k} = \binom{19}{k}\delta_{rk}$.
+
+\begin{theorem}[Self-Contained Existence Certificate for a $((19, 2, 5))$ PI Code]
+\label{thm:n19-exist}
+There exists an exact real parity-separated $((19, 2, 5))$ permutation-invariant qubit code of the form~\eqref{eq:n19-ansatz}. Specifically:
+\begin{enumerate}
+  \item \emph{Exact $\Q$-span reduction.} The $35$ weight-$\le 4$ spin monomials $\{J_+^p J_z^q J_-^r : 0 \le p + q + r \le 4\}$ span a $25$-dimensional subspace of $\End(\Sym^{19}(\C^2))$, which equals $\bigoplus_{\ell=0}^{4} V_\ell$ (dimension $\sum_{\ell=0}^{4}(2\ell+1) = 25$), the full space of $\le 4$-body Pauli compressions on $\Sym^{19}(\C^2)$. On the ansatz~\eqref{eq:n19-ansatz}, $58$ of the $34 \times 3 = 102$ Knill--Laflamme quadratic forms vanish identically, and all $44$ nonzero forms are exact $\Q$-linear combinations of $9$ exact integer quadratic equations $F_1(a) = \dots = F_9(a) = 0$ in $a = (1, a_1, \dots, a_9) \in \R^{10}$ (projectively normalized by $a_0 = 1$).
+  \item \emph{Directed-rounding $95$-digit Krawczyk--Banach certification.} Setting $u = (a_1, \dots, a_9) \in \R^9$ with $a_0 = 1$, let $u^{(0)}$ be the $90$-digit decimal anchor and $Y \in \R^{9 \times 9}$ the preconditioner archived in \texttt{certs/n19\_code\_krawczyk.json}, and define the box $B := u^{(0)} + [-r, r]^9$ with $r = 10^{-75}$. Directed-rounding $95$-digit interval arithmetic (\texttt{mpmath.iv}, \texttt{dps = 95}) certifies
+  \begin{align}
+    \|I - Y J_F(B)\|_\infty &\le 3.8572 \times 10^{-71} < 1, \\
+    \|Y F(u^{(0)})\|_\infty + \|I - Y J_F(B)\|_\infty\, r &\le 1.5775 \times 10^{-92} < 10^{-75} = r, \\
+    N(1, u) := \sum_{\ell=0}^{9} \binom{19}{2\ell} a_\ell^2 &\ge 8.1035 > 0 \quad \text{for all } u \in B.
+  \end{align}
+  By the Banach contraction principle applied to $g(u) := u - Y F(u)$ on $B$, there exists a unique exact real root $u^* \in B$ of $F(u^*) = 0$, and normalizing $a^* = (1, u^*)$ by $\sqrt{N(a^*)} > 0$ yields an exact $((19, 2, 5))$ PI code whose normalized Dicke amplitudes $c_\ell^*$ lie in certified intervals of half-width at most $1.44 \times 10^{-73}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Item~(1) is verified in exact rational arithmetic in \texttt{scripts/verify\_zero\_float.py} (\texttt{AST=(0,0,0)}), which checks $\rank_{\Q}(\{J_+^p J_z^q J_-^r : p+q+r \le 4\}) = 25$ and checks the exact rational linear combination expressing each of the $44$ nonzero quadratic forms in terms of the $9$ pivot equations (\texttt{Jp\textasciicircum 0Jz\textasciicircum 0Jm\textasciicircum 1:off1}, \texttt{off2}, \texttt{Jp\textasciicircum 0Jz\textasciicircum 1Jm\textasciicircum 0:diag}, \texttt{Jp\textasciicircum 0Jz\textasciicircum 0Jm\textasciicircum 3:off1}, \texttt{off2}, \texttt{Jp\textasciicircum 0Jz\textasciicircum 1Jm\textasciicircum 2:diag}, \texttt{Jp\textasciicircum 0Jz\textasciicircum 2Jm\textasciicircum 1:off1}, \texttt{off2}, \texttt{Jp\textasciicircum 0Jz\textasciicircum 3Jm\textasciicircum 0:diag}). Independently, \texttt{PIN19/N19KLSpan.lean} constructs the closed-form banded monomial entries directly inside Lean~4.36.0: \texttt{all\_34\_spin\_monomials\_kl\_reduced} certifies via kernel \texttt{decide} that the $58$ remaining forms are identically the zero matrix and all $44$ nonzero forms lie in the $\Q$-span of the $9$ integer pivots, and \texttt{n19\_kl\_vanishes\_of\_pivots} applies \texttt{PIN19.kl\_span\_reduction} over any ordered commutative ring $R$ (including $\R$) to prove that every one of the $44$ forms vanishes whenever the $9$ pivots vanish.
+
+For Item~(2), define the Newton-like map $g(u) := u - Y F(u)$ on the closed $\ell_\infty$-ball $B = u^{(0)} + [-r, r]^9$ and the interval Krawczyk operator~\cite{Krawczyk1969}
+\begin{equation}
+  K(B) := u^{(0)} - Y F(u^{(0)}) + \bigl(I - Y J_F(B)\bigr)[-r, r]^9,
+\end{equation}
+where $J_F(B)$ is an interval enclosure of the Jacobian $\{J_F(u) : u \in B\}$. For every $u \in B$, applying the componentwise mean-value theorem to $g_i(u) - g_i(u^{(0)}) = \nabla g_i(\xi_i) \cdot (u - u^{(0)})$ for points $\xi_i \in B$ yields $g(u) \in K(B)$, and hence $g(B) \subseteq K(B)$. For every $u, v \in B$, the same componentwise mean-value theorem gives $\|g(u) - g(v)\|_\infty \le \|I - Y J_F(B)\|_\infty \|u - v\|_\infty$. Because directed-rounding $95$-digit interval arithmetic in \texttt{scripts/verify\_mpmath\_iv.py} certifies both $\kappa := \|I - Y J_F(B)\|_\infty \le 3.8572 \times 10^{-71} < 1$ and $\rho := \|Y F(u^{(0)})\|_\infty + \kappa\, r \le 1.5775 \times 10^{-92} < r$, we have $g(B) \subseteq K(B) \subset \mathrm{int}(B)$ and $g : B \to B$ is a strict $\ell_\infty$-contraction. By the Banach fixed-point theorem, $g$ has a unique fixed point $u^* \in B$, which satisfies $Y F(u^*) = 0$. Moreover, $\|I - Y J_F(u^*)\|_\infty \le \kappa < 1$ implies that $Y J_F(u^*)$ is invertible and hence $Y$ is nonsingular, so $F(u^*) = 0$ identically. All norm sums, box endpoints, and normalized amplitude enclosures $c_\ell(B) = \sqrt{\binom{19}{2\ell}} a_\ell(B) / \sqrt{N(a(B))}$ are accumulated strictly in \texttt{mpmath.iv} (\texttt{dps = 95}), certifying half-width $\le 1.44 \times 10^{-73}$ on every $c_\ell^*$ and worst-case error $\le 4.75 \times 10^{-51}$ against the $50$-digit archived values. As an independent cross-check, \texttt{scripts/verify\_mpmath\_iv.py} evaluates all $34$ non-identity spin monomials directly as $20 \times 20$ interval matrices on $\ket{c_0(B)}, \ket{c_1(B)}$, confirming that every diagonal difference and off-diagonal matrix element encloses $0$ with maximum magnitude $\le 5.26 \times 10^{-69}$.
+\end{proof}
+
+Table~\ref{tab:n19-amps} lists the certified normalized Dicke amplitudes $c_0^*, \dots, c_9^*$ of this $((19, 2, 5))$ code rounded to $35$ decimal digits. Together, Theorems~\ref{thm:shadow-lp}, \ref{thm:n18-sdp}, and~\ref{thm:n19-exist} prove Theorem~\ref{thm:main}.
+
+\begin{table}[t]
+\centering
+\caption{Certified normalized Dicke amplitudes $c_\ell^*$ of the real parity-separated $((19, 2, 5))$ permutation-invariant code $\ket{c_0} = \sum_{\ell=0}^{9} c_\ell^* \ket{D_{2\ell}^{19}}$, $\ket{c_1} = \sum_{\ell=0}^{9} c_\ell^* \ket{D_{19-2\ell}^{19}}$, rounded to $35$ decimal digits. Rigorous $95$-digit \texttt{mpmath.iv} enclosures certify every true amplitude $c_\ell^*$ within $5.1 \times 10^{-36}$ of the rounded table entry (and within $4.8 \times 10^{-51}$ of the $50$-digit values in \texttt{certs/n19\_code\_krawczyk.json}; box half-width $\le 1.44 \times 10^{-73}$).}
+\label{tab:n19-amps}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+$\ell$ (weight $2\ell$) & Certified normalized amplitude $c_\ell^*$ (rounded to $35$ digits) \\
+\midrule
+$0$ ($0$) & $\phantom{-}0.35128794164996520405730868230277947$ \\
+$1$ ($2$) & $-0.21142487402667056354574293924382954$ \\
+$2$ ($4$) & $\phantom{-}0.36953810053040840911835900499961290$ \\
+$3$ ($6$) & $\phantom{-}0.24242392099132887100116448261801491$ \\
+$4$ ($8$) & $\phantom{-}0.45468048762201984534312716650738010$ \\
+$5$ ($10$) & $-0.17821947871126342790497212979436019$ \\
+$6$ ($12$) & $-0.02564525562159708972747278239581272$ \\
+$7$ ($14$) & $\phantom{-}0.27680857691641027561428968365647186$ \\
+$8$ ($16$) & $-0.39661410360714279875313612525874458$ \\
+$9$ ($18$) & $-0.40433723115106519611573340607702939$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification Architecture and Trust-Base Boundary}
+\label{sec:verification}
+
+All scripts, exact certificates, witnesses, ablation records, and Lean~4.36.0 files are released under the MIT license in \texttt{lluiseriksson/permutation-invariant-nmin19}. To ensure complete audit transparency, we delineate the exact trust base across three layers (Table~\ref{tab:scope}):
+
+\begin{enumerate}
+  \item \emph{Encoding soundness (Appendix~\ref{app:derivations} + Layer 3 witnesses).} The mathematical derivation of the $\SU(2)$ shadow identity (Theorem~\ref{thm:shadow-lp}) and all six families of rationalized three-copy constraints (Section~\ref{sec:sdp}, including all Wigner $6j$ phases and normalizations) is proved analytically in Appendix~\ref{app:derivations} and independently validated against five multi-parity, multi-distance witnesses plus direct two-sided $\widetilde{\PT}_3(P^{\otimes 3})$ block-equality tests at $n = 4, 5$ in \texttt{verify\_mpmath\_iv.py} and \texttt{verify\_soundness\_witnesses.py} (Table~\ref{tab:soundness}).
+  \item \emph{Exact rational matrix and adjoint verification (Layer 1: \texttt{verify\_zero\_float.py}).} Audited by \texttt{check\_ast\_zero\_float.py} to satisfy \texttt{AST=(0,0,0)} (zero float/complex literals, zero \texttt{float}, \texttt{complex}, \texttt{round}, \texttt{math.sqrt}, \texttt{getattr}, \texttt{eval}, or \texttt{exec} calls, and zero numerical imports; all arithmetic divisions operate on \texttt{Fraction} instances) and enforcing strict integer-only JSON parsing (both \texttt{parse\_float} and \texttt{parse\_constant} raise an exception). Using only stdlib \texttt{fractions.Fraction} and integer factorials, it independently computes $M^{(n)}$ (asserting $(M^{(n)})^2 = I$) and all rationalized Wigner $6j$ operators, verifies all $44$ Farkas certificates and the exact rational odd-weight bound~\eqref{eq:n18-odd-cert}, verifies the complete $n = 6$ ($36$ blocks) and $n = 18$ ($108$ blocks, $159{,}645$-term adjoint assembly $\mathcal{A}_{\mathrm{eq}}^* y - \mathcal{A}_{\mathrm{ub}}^* \lambda - \PT_3^* W = Z$ and $\langle y, b \rangle = -622{,}601/622{,}592$) dual SDP certificates with exact $\Q$ $LDL^T$ strict positive definiteness, and verifies the rank-$25$ operator algebra and $44$-to-$9$ exact $\Q$ span reduction at $n = 19$.
+  \item \emph{Pure-\texttt{Init} Lean~4.36.0 formalization (Layer 2: \texttt{lean/PIN19/}).} Uses no Mathlib dependencies and zero \texttt{sorry}, \texttt{Classical.choice}, or \texttt{native\_decide}; every audited declaration in \texttt{PIN19/AuditAxioms.lean} depends strictly on a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$. It proves constructively over any instance of the typeclass \texttt{OrdCommRing} (instantiated on \texttt{Int} in Lean and mathematically satisfied by $\Z$, $\Q$, and $\R$): congruence-SDD PSD pairing (\texttt{frobInner\_}\allowbreak\texttt{congruence\_sdd\_nonneg}), universal Farkas infeasibility (\texttt{farkas\_infeasible}), universal multi-block $\PT$-SDP weak duality (\texttt{block\_sdp\_}\allowbreak\texttt{infeasible}), the real-embedding specialization $v = 0$ (\texttt{complex\_to\_real\_}\allowbreak\texttt{averaging}), parity-block splitting (\texttt{parity\_block\_vanish}, \texttt{principal\_}\allowbreak\texttt{submatrix\_psd}), and quadratic-form span reduction (\texttt{kl\_span\_reduction}). Using kernel \texttt{decide}, it directly verifies all $44$ Racah-shadow Farkas certificates from exact binomial formulas (\texttt{PIN19/RacahLP.lean}, with \texttt{cert\_d5\_}\allowbreak\texttt{n18\_tri} wired to \texttt{farkas\_}\allowbreak\texttt{infeasible}), all $34$ spin-$19/2$ monomials and $44$ KL reductions (\texttt{PIN19/N19KLSpan.lean}), and positive semidefiniteness of the $108$ exported integer-cleared $n = 18$ dual blocks ($54$ $W$-blocks + $54$ $Z$-blocks, via congruence-SDD \texttt{offAbs <= S\_pp}) together with $\lambda \ge 0$ and the exported objective numerator $-622{,}601 < 0$ (\texttt{PIN19/N18DualCert.lean}). We state explicitly that \texttt{block\_sdp\_}\allowbreak\texttt{infeasible} is not instantiated on the $n = 18$ system inside Lean: the binding of $(y, \lambda, W) \mapsto Z$ through the $159{,}645$-term Wigner $6j$ adjoint and the evaluation of $\langle y, b \rangle$ are verified solely in Layer~1 (\texttt{scripts/verify\_zero\_float.py}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Trust-base ledger across all verification layers (full $64$-hex SHA-256 digests are given in Appendix~\ref{app:hashes}).}
+\label{tab:scope}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Link / Certificate & Verification Engine(s) & SHA-256 (8-hex prefix...suffix) \\
+\midrule
+Encoding soundness (Thm.~\ref{thm:shadow-lp}, Eqs.~\eqref{eq:kl3-rat}--\eqref{eq:pt3-rat}) & Appendix~\ref{app:derivations} + $5$ witnesses & \texttt{444ae8fa...20e1d602} (\texttt{soundness}) \\
+$44$ Racah-Shadow Farkas certs & Lean~4.36.0 (\texttt{RacahLP}) + $\Q$ & \texttt{e636f740...e2993240} (\texttt{farkas}) \\
+$n = 18$ odd-weight bound~\eqref{eq:n18-odd-cert} & Zero-float $\Q$ (\texttt{verify\_zero\_float}) & \texttt{7569b85a...09b7cf2b} (\texttt{n18\_odd}) \\
+$n = 18$ full adjoint + $LDL^T$ strict PD & Zero-float $\Q$ (\texttt{verify\_zero\_float}) & \texttt{ff44e2af...eed00bd2} (\texttt{n18\_sdp}) \\
+$n = 18$ $108$ blocks PSD + $\lambda$ + obj & Lean~4.36.0 (\texttt{N18DualCert}, SDD) & \texttt{ff44e2af...eed00bd2} (\texttt{n18\_sdp}) \\
+$n = 6$ full adjoint + $LDL^T$ strict PD & Zero-float $\Q$ (\texttt{verify\_zero\_float}) & \texttt{7b0cd8ee...6db92449} (\texttt{n6\_sdp}) \\
+$n = 19$ $44 \to 9$ KL span + $58$ zeros & Lean~4.36.0 (\texttt{N19KLSpan}) + $\Q$ & \texttt{6ef8e49d...ba13f36b} (\texttt{n19\_code}) \\
+$n = 19$ Krawczyk existence ($95$ dps) & Directed \texttt{mpmath.iv} ($r = 10^{-75}$) & \texttt{6ef8e49d...ba13f36b} (\texttt{n19\_code}) \\
+Universal duality + averaging + parity & Lean~4.36.0 (\texttt{ConicDuality}) & \texttt{lake build --wfail} + \texttt{AuditAxioms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have unconditionally determined the minimal blocklength of two-error-correcting permutation-invariant qubit codes to be $n_{\min}^{\mathrm{PI}}(2) = 19$, confirming the $t = 2$ case of the $3t^2 + 3t + 1$ conjecture~\cite{Bond2026Mar} over all complex two-dimensional subspaces of $\Sym^n(\C^2)$ with no symmetry, reality, or parity assumptions. Two concrete open directions follow immediately. First, at $t = 3$ ($d = 7$), our $\SU(2)$ Rains shadow LP narrows the rigorous bounds to $33 \le n_{\min}^{\mathrm{PI}}(3) \le 43$ (with numerical candidate $n = 37$~\cite{Bond2026Mar}); extending the square-root-free three-copy rank-2 SDP with $\PT_3$ and $\mathrm{KL}_3$ (where each parity subblock has size at most $\lceil (n+1)/2 \rceil = 19$ at $n = 36$, giving $108$ blocks and roughly $6{,}500$ symmetric variables) is a direct target for settling $n_{\min}^{\mathrm{PI}}(3)$ as well as certifying the $n = 37$ candidate. Second, extending the square-root-free Racah rescaling to higher logical dimensions $K \ge 3$ via $(K+1)$-copy antisymmetrizer annihilation $\Lambda^{K+1}(\mathcal{C}) = 0$ provides a systematic exact-arithmetic framework for sharp finite-length bounds on symmetric quantum codes.
+
+\appendix
+
+\section{First-Principles Derivations of All Phases and Normalizations}
+\label{app:derivations}
+
+Throughout this appendix we fix $j = n/2$ and work in the standard Condon--Shortley Dicke basis $\{\ket{j, m} : m = j, j-1, \dots, -j\}$ of $V_j \cong \Sym^n(\C^2)$, where all Clebsch--Gordan coefficients $\langle j_1 m_1; j_2 m_2 | J M \rangle$ and Wigner $6j$ symbols are real.
+
+\subsection{Realignment Isomorphism for Theorem~\ref{thm:shadow-lp}}
+\label{app:shadow}
+The unitary operator $U_Y = e^{-i\pi J_y}$ acts by $U_Y \ket{j, m} = (-1)^{j - m}\ket{j, -m}$, so $U_Y^2 = (-1)^{2j} I$, $U_Y^\dagger = (-1)^{2j} U_Y$, and $g U_Y = U_Y \overline{g}$ for every $g \in \SU(2)$. Define the linear bijection $\Phi : \End(V_j) \to V_j \otimes V_j$ by
+\begin{equation}
+  \Phi\bigl(\ket{j, m_1}\bra{j, m_2}\bigr) := \ket{j, m_1} \otimes U_Y \ket{j, m_2} = (-1)^{j - m_2}\ket{j, m_1}\ket{j, -m_2}.
+\end{equation}
+For any $A = \sum_{m_1, m_2} A_{m_1, m_2}\ket{j, m_1}\bra{j, m_2}$ and $B \in \End(V_j)$,
+\begin{equation}
+  \braket{\Phi(A)}{\Phi(B)} = \sum_{m_1, m_2} \overline{A_{m_1, m_2}} B_{m_1, m_2} (-1)^{2(j-m_2)} = \Tr(A^\dagger B),
+\end{equation}
+so $\Phi$ is a Hilbert--Schmidt isometry. Moreover, for any $g \in \SU(2)$,
+\begin{equation}
+  \Phi\bigl(g \ket{j, m_1}\bra{j, m_2} g^\dagger\bigr) = g\ket{j, m_1} \otimes U_Y \overline{g} \ket{j, m_2} = (g \otimes g)\Phi\bigl(\ket{j, m_1}\bra{j, m_2}\bigr),
+\end{equation}
+so $\Phi$ is $\SU(2)$-equivariant. By Schur's lemma, $\Phi$ maps the irreducible rank-$b$ spherical tensor summand $V_b \subseteq \End(V_j)$ isometrically onto the unique spin-$b$ summand $V_b \subseteq V_j \otimes V_j$, whence $\Pi_{V_b} = \sum_{m=-b}^{b} \ket{\Phi(T_{b,m})}\bra{\Phi(T_{b,m})}$. For any $A, P, Q \in \End(V_j)$, expanding $A = \sum_{m_1,m_2} A_{m_1,m_2}\ket{j,m_1}\bra{j,m_2}$ yields
+\begin{align}
+  \bra{\Phi(A)}(P \otimes Q)\ket{\Phi(A)}
+  &= \sum_{m_1,m_2,m_1',m_2'} \overline{A_{m_1,m_2}} A_{m_1',m_2'} \bra{j,m_1}P\ket{j,m_1'}\bra{j,m_2}U_Y^\dagger Q U_Y\ket{j,m_2'} \nonumber \\
+  &= \sum_{m_1,m_2,m_1',m_2'} (A^\dagger)_{m_2,m_1} P_{m_1,m_1'} A_{m_1',m_2'} \bigl((U_Y^\dagger Q U_Y)^T\bigr)_{m_2',m_2} \nonumber \\
+  &= \Tr\bigl(A^\dagger P A \, U_Y^T Q^T \overline{U_Y}\bigr).
+\end{align}
+Since $U_Y$ is real, $\overline{U_Y} = U_Y$, $U_Y^T = U_Y^\dagger = (-1)^{2j} U_Y$, and $U_Y^\dagger = (-1)^{2j} U_Y$, the two factors $(-1)^{2j}$ cancel and $U_Y^T Q^T \overline{U_Y} = U_Y Q^T U_Y^\dagger$. Setting $Q = P$ gives $U_Y P^T U_Y^\dagger = \Theta P \Theta^{-1} = \widetilde{P}$, and summing over $A = T_{b,m}$ yields $\Tr(\Pi_{V_b}(P \otimes P)) = \sum_{m=-b}^{b} \Tr(P T_{b,m} \widetilde{P} T_{b,m}^\dagger)$.
+
+\subsection{Derivation of the Three-Copy Knill--Laflamme Equation~\texorpdfstring{\eqref{eq:kl3-rat}}{(11)}}
+\label{app:kl3}
+Let $1 \le b \le d - 1$ and let $(c, c')$ satisfy $|c - c'| \le b \le c + c'$. Fix the standard Wigner--Eckart rank-$b$ spherical tensor intertwiner $S_{b,q}^{(c,c')} \in \Hom(V_{c'}, V_c) \subseteq \End(V_j \otimes V_j)$ with matrix elements $\bra{c, m} S_{b,q}^{(c,c')} \ket{c', m'} = (-1)^{c - m} \begin{pmatrix} c & b & c' \\ -m & q & m' \end{pmatrix}$ (so its reduced matrix element is $\langle c \| S_b^{(c,c')} \| c' \rangle = 1$), and let $T_{b,q}^{(1)}$ denote the orthonormal rank-$b$ tensor on copy~$1$ (with nonzero reduced matrix element $\langle j \| T_b \| j \rangle$). Form the $\SU(2)$-invariant three-copy operator
+\begin{equation}
+  \mathcal{O}_{b; c, c'} := \sum_{q=-b}^{b} (-1)^q \, T_{b,q}^{(1)} \otimes \bigl(S_{b,-q}^{(c,c')}\bigr)^{(23)} \;\in\; \End_{\SU(2)}(V_j^{\otimes 3}).
+\end{equation}
+Since $\Tr_1((T_{b,q} \otimes I_{23})(F_{12} - K^{-1}I)P^{\otimes 3}) = 0$ for every $q$, taking the full trace with $\mathcal{O}_{b; c, c'}$ gives
+\begin{equation}
+  0 = \Tr\!\bigl(\mathcal{O}_{b; c, c'}\, (F_{12} - K^{-1}I)\, P^{\otimes 3}\bigr)
+    = \Tr\!\bigl(\mathcal{O}_{b; c, c'}\, (F_{12} - K^{-1}I)\, X\bigr),
+\end{equation}
+where we replaced $P^{\otimes 3}$ by its $\SU(2)$-twirl $X = \mathcal{T}_{\SU(2)}(P^{\otimes 3})$ because both $\mathcal{O}_{b; c, c'}$ and $F_{12} - K^{-1}I$ commute with $g^{\otimes 3}$. In the $(1, (2, 3))$ coupled basis $\{\ket{(j, c) L, M}\}$, the operator $(F_{12} - K^{-1}I) X$ has Schur blocks $Z_{\mathrm{orth}}^{(t_L)} = U_{\mathrm{orth}}^{(t_L)} (F_{12} - K^{-1}I) X_{\mathrm{orth}}^{(t_L)} (U_{\mathrm{orth}}^{(t_L)})^T$ (which are real symmetric after Lemma~\ref{lem:complex-to-real}, since $F_{12}$ commutes with $X_{\mathrm{orth}}^{(t_L)}$, so $Z_{\mathrm{orth}}^{(t_L)}(c', c) = Z_{\mathrm{orth}}^{(t_L)}(c, c')$). By Racah's coupled scalar-product theorem~\cite{Racah1942}, the matrix element of $\mathcal{O}_{b; c, c'}$ in this basis is independent of $M$ and equals
+\begin{align}
+  \bra{(j, c) L, M} \mathcal{O}_{b; c, c'} \ket{(j, c') L, M}
+  &= (-1)^{j + c' + L} \begin{Bmatrix} j & c & L \\ c' & j & b \end{Bmatrix} \langle j \| T_b \| j \rangle \nonumber \\
+  &= (-1)^{j + c' + L} \begin{Bmatrix} j & j & b \\ c & c' & L \end{Bmatrix} \langle j \| T_b \| j \rangle,
+\end{align}
+using tetrahedral column-swap symmetry of the $6j$ symbol. Summing over the $2L + 1 = t_L + 1$ states $M = -L, \dots, L$ gives
+\begin{equation}
+  \sum_{t_L:\, c, c' \in \mathcal{A}(t_L)} (-1)^{j + L} (t_L + 1) \begin{Bmatrix} j & j & b \\ c & c' & L \end{Bmatrix} Z_{\mathrm{orth}}^{(t_L)}(c, c') = 0,
+\end{equation}
+after cancelling the nonzero $L$-independent factor $(-1)^{c'}\langle j \| T_b \| j \rangle$. Since $Z_{\mathrm{orth}}^{(t_L)}(c, c') = \widehat{Z}^{(t_L)}_{c, c'} / \sqrt{w(c, t_L) w(c', t_L)}$ with $w(c, t_L) = (2c+1)\Delta_{\mathrm{sq}}(n,n,2c)\Delta_{\mathrm{sq}}(2c,n,t_L)$, and the four triangle factors of $\begin{Bmatrix} j & j & b \\ c & c' & L \end{Bmatrix}$ are $\Delta_{\mathrm{sq}}(n,n,2b)$, $\Delta_{\mathrm{sq}}(2c,2c',2b)$, $\Delta_{\mathrm{sq}}(n,2c,t_L)$, and $\Delta_{\mathrm{sq}}(n,2c',t_L)$, the $L$-dependent roots $\sqrt{\Delta_{\mathrm{sq}}(2c,n,t_L)\Delta_{\mathrm{sq}}(2c',n,t_L)}$ cancel identically. Dividing out the remaining nonzero $L$-independent factor and noting $j + L = (t_L + n)/2 \in \Z$ (since $t_L \equiv n \pmod 2$) yields~\eqref{eq:kl3-rat}.
+
+\subsection{Derivation of the Rationalized Third-Copy Partial Transpose~\texorpdfstring{\eqref{eq:pt3-rat}}{(12)}}
+\label{app:pt3}
+Define the $\SU(2)$-equivariant positivity-preserving map $\widetilde{\PT}_3(Y) := (I \otimes I \otimes U_Y)\, Y^{\PT_3}\, (I \otimes I \otimes U_Y^\dagger)$. Because $\widetilde{\PT}_3$ acts as the identity on copies $(1, 2)$, it preserves the intermediate spin labels $(a, a')$ of $V_j \otimes V_j = \bigoplus_{a=0}^{n} V_a$. Expanding the Schur basis operator $\Pi_{a, a'}^{(L)} := \sum_{M=-L}^{L} \ket{(a, j) L, M}\bra{(a', j) L, M}$ in the uncoupled basis of $(V_a \otimes V_j)$ and applying $\widetilde{\PT}_3$ flips the bra and ket on copy~$3$ with phase $(-1)^{j - m_3}(-1)^{j - m_3'}$:
+\begin{align}
+  \widetilde{\PT}_3\bigl(\Pi_{a, a'}^{(L)}\bigr)
+  &= \sum_{m_a, m_{a'}, m_3, m_3', M} (-1)^{2j - m_3 - m_3'} \langle a m_a; j m_3 | L M \rangle \langle a' m_{a'}; j m_3' | L M \rangle \nonumber \\
+  &\qquad\qquad\qquad\qquad \times \ket{a, m_a; j, -m_3'}\bra{a', m_{a'}; j, -m_3}.
+\end{align}
+Projecting onto $\Pi_{a, a'}^{(L')}$ and dividing by $2L' + 1$ computes the coefficient of $X_{\mathrm{orth}}^{(t_L)}(a, a')$ in $(X_{\mathrm{pt3,orth}}^{(t_{L'})})_{a, a'}$ as
+\begin{align}
+  &\frac{1}{2L' + 1} \sum_{\substack{m_a, m_{a'}, m_3, m_3' \\ M, M'}} (-1)^{2j - m_3 - m_3'}
+  \langle a m_a; j m_3 | L M \rangle \langle a' m_{a'}; j m_3' | L M \rangle \nonumber \\
+  &\qquad\qquad\qquad\qquad\qquad \times
+  \langle a m_a; j, -m_3' | L' M' \rangle \langle a' m_{a'}; j, -m_3 | L' M' \rangle.
+\end{align}
+Converting each Clebsch--Gordan coefficient to a Wigner $3j$ symbol via $\langle j_1 m_1; j_2 m_2 | J M \rangle = (-1)^{j_1 - j_2 + M}\sqrt{2J+1}\begin{pmatrix} j_1 & j_2 & J \\ m_1 & m_2 & -M \end{pmatrix}$ yields $(2L+1)$ times
+\begin{align}
+  \sum_{\substack{m_a, m_{a'}, m_3, m_3' \\ M, M'}} &(-1)^{2j - m_3 - m_3' + 2a + 2a' - 4j + 2M + 2M'}
+  \begin{pmatrix} a & j & L \\ m_a & m_3 & -M \end{pmatrix}
+  \begin{pmatrix} a' & j & L \\ m_{a'} & m_3' & -M \end{pmatrix} \nonumber \\
+  &\qquad\qquad \times
+  \begin{pmatrix} a & j & L' \\ m_a & -m_3' & -M' \end{pmatrix}
+  \begin{pmatrix} a' & j & L' \\ m_{a'} & -m_3 & -M' \end{pmatrix}.
+\end{align}
+Because $a, a' \in \Z$ and $2(M + M') \equiv 4j \pmod 2$, applying the column-reflection identity
+\begin{equation}
+  \begin{pmatrix} j_1 & j_2 & j_3 \\ m_1 & m_2 & m_3 \end{pmatrix}
+  = (-1)^{j_1+j_2+j_3}
+  \begin{pmatrix} j_1 & j_2 & j_3 \\ -m_1 & -m_2 & -m_3 \end{pmatrix}
+\end{equation}
+to the second and third $3j$ symbols (contributing $(-1)^{a + a' + 2j + L + L'}$) and matching Racah's four-$3j$ defining contraction~\cite{Racah1942} with phase $(-1)^{L + L' + m_a + m_{a'} + m_3 + m_3' + M + M'}$ (using $M = m_a + m_3 = m_{a'} + m_3'$ and $M' = m_a - m_3' = m_{a'} - m_3$) cancels all magnetic-number phases and $L + L'$, reducing the sum identically to
+\begin{equation}
+  \bigl(X_{\mathrm{pt3,orth}}^{(t_{L'})}\bigr)_{a, a'}
+  = \sum_{t_L:\, a, a' \in \mathcal{A}(t_L)} (-1)^{a + a' + 2j}\, (2L + 1)
+  \begin{Bmatrix} a & j & L \\ a' & j & L' \end{Bmatrix} X_{\mathrm{orth}}^{(t_L)}(a, a').
+\end{equation}
+Here $2j = n$ and $2L + 1 = t_L + 1$. Substituting $X_{\mathrm{orth}}^{(t_L)}(a, a') = \widehat{X}^{(t_L)}_{a, a'} / \sqrt{w(a, t_L) w(a', t_L)}$ cancels the triangle factors $\sqrt{\Delta_{\mathrm{sq}}(2a, n, t_L)\Delta_{\mathrm{sq}}(2a', n, t_L)}$ of $\begin{Bmatrix} a & j & L \\ a' & j & L' \end{Bmatrix}$ identically, leaving the separable product
+\begin{equation}
+  \sqrt{\frac{\Delta_{\mathrm{sq}}(2a, n, t_{L'})\,\Delta_{\mathrm{sq}}(2a', n, t_{L'})}{(2a+1)(2a'+1)\,\Delta_{\mathrm{sq}}(n,n,2a)\,\Delta_{\mathrm{sq}}(n,n,2a')}}
+  = s_{\mathrm{pt}}(a, t_{L'})^{-1}\, s_{\mathrm{pt}}(a', t_{L'})^{-1}.
+\end{equation}
+Multiplying on the left and right by the positive diagonal matrix $\mathrm{diag}(s_{\mathrm{pt}}(a, t_{L'}))$ preserves positive semidefiniteness and produces~\eqref{eq:pt3-rat}.
+
+\section{Full SHA-256 Digests of Archived Certificates}
+\label{app:hashes}
+
+For complete reproducibility, Table~\ref{tab:full-hashes} lists the full $64$-character SHA-256 digests of all certificate and witness files archived under \texttt{certs/} in \texttt{lluiseriksson/permutation-invariant-nmin19}.
+
+\begin{table}[ht]
+\centering
+\caption{Full $64$-hex SHA-256 checksums of all archived certificate and witness files.}
+\label{tab:full-hashes}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File path & Full SHA-256 digest \\
+\midrule
+\texttt{certs/farkas\_certs.json} & \texttt{e636f740619d55f99a08ceac8913318c32e6a76f35e29354b500ff13e2993240} \\
+\texttt{certs/n18\_odd\_bound\_cert.json} & \texttt{7569b85ab30a5b522aa025b55177965235f87dbd47365857a5db327709b7cf2b} \\
+\texttt{certs/n18\_dual\_sdp\_cert.json} & \texttt{ff44e2af5599853c013c30925ece08c62a9fbb33757677cbe69ed27beed00bd2} \\
+\texttt{certs/n6\_dual\_sdp\_cert.json} & \texttt{7b0cd8ee6d4c6ff4c47e799a988ccdd6c1a29ee37307794ba80b3e936db92449} \\
+\texttt{certs/n19\_code\_krawczyk.json} & \texttt{6ef8e49d443a7995652616c880fe38053b755f7f968edfe7d7654adbba13f36b} \\
+\texttt{certs/soundness\_witnesses.json} & \texttt{444ae8fade3b8158d96aa281770192deda7b1bdf1c88bbdfaf08db4e20e1d602} \\
+\texttt{certs/ablation\_report.json} & \texttt{4a4394151214345530726bba4448dff4437faf010e9b02e37b98fc4c75406ce9} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{12}
+
+\bibitem{PollatsekRuskai2004}
+H.~Pollatsek and M.~B.~Ruskai,
+\emph{Permutationally invariant codes for quantum error correction},
+Linear Algebra Appl.\ \textbf{392} (2004), 255--288.
+
+\bibitem{Ouyang2014}
+Y.~Ouyang,
+\emph{Permutation-invariant quantum codes},
+Phys.\ Rev.\ A \textbf{90} (2014), 062317.
+
+\bibitem{AydinAlekseyevBarg2024}
+A.~Aydin, M.~A.~Alekseyev, and A.~Barg,
+\emph{A family of permutationally invariant quantum codes},
+Quantum \textbf{8} (2024), 1321.
+
+\bibitem{Bond2026Mar}
+L.~J.~Bond, J.~Min\'a\v{r}, M.~Ozols, A.~Safavi-Naini, and V.~Visnevskyi,
+\emph{Permutation-invariant codes: a numerical study and qudit constructions},
+arXiv:2603.10981 (2026).
+
+\bibitem{KubischtaTeixeira2026}
+E.~Kubischta and I.~Teixeira,
+\emph{MacWilliams Identities for Intrinsic Quantum Codes},
+arXiv:2604.16023 (2026).
+
+\bibitem{Teixeira2026}
+I.~Teixeira,
+\emph{Orthogonal Polynomials and the MacWilliams Transform for Permutation-Invariant Qudit Codes},
+arXiv:2605.15372 (2026).
+
+\bibitem{vanMeer2026Dec}
+T.~van Meer, V.~Visnevskyi, L.~J.~Bond, J.~Min\'a\v{r}, M.~Ozols, and A.~Safavi-Naini,
+\emph{Optimal bounds on permutation-invariant quantum error-correcting codes},
+arXiv:2612.19024 (2026).
+
+\bibitem{KnillLaflamme1997}
+E.~Knill and R.~Laflamme,
+\emph{Theory of quantum error-correcting codes},
+Phys.\ Rev.\ A \textbf{55} (1997), 900--911.
+
+\bibitem{Rains1998}
+E.~M.~Rains,
+\emph{Quantum weight enumerators},
+IEEE Trans.\ Inf.\ Theory \textbf{44} (1998), 1388--1394.
+
+\bibitem{Rains1999}
+E.~M.~Rains,
+\emph{Quantum shadow enumerators},
+IEEE Trans.\ Inf.\ Theory \textbf{45} (1999), 2361--2366.
+
+\bibitem{Rains1999Nonbinary}
+E.~M.~Rains,
+\emph{Nonbinary quantum codes},
+IEEE Trans.\ Inf.\ Theory \textbf{45} (1999), 1827--1832.
+
+\bibitem{Racah1942}
+G.~Racah,
+\emph{Theory of complex spectra.\ II},
+Phys.\ Rev.\ \textbf{62} (1942), 438--462.
+
+\bibitem{Krawczyk1969}
+R.~Krawczyk,
+\emph{Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken},
+Computing \textbf{4} (1969), 187--201.
+
+\end{thebibliography}
+
+\end{document}

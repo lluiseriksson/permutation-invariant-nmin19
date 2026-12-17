@@ -1,0 +1,70 @@
+{
+  "ablation": [
+    {
+      "n": 18,
+      "K": 2,
+      "d": 5,
+      "use_pt3": false,
+      "use_kl3": false,
+      "status": "optimal",
+      "primal_max_min_eig": -5.716457338131915e-13,
+      "feasible": true,
+      "elapsed_s": 52.73
+    },
+    {
+      "n": 18,
+      "K": 2,
+      "d": 5,
+      "use_pt3": true,
+      "use_kl3": false,
+      "status": "optimal",
+      "primal_max_min_eig": 9.982254807420832e-14,
+      "feasible": true,
+      "elapsed_s": 39.03
+    },
+    {
+      "n": 18,
+      "K": 2,
+      "d": 5,
+      "use_pt3": false,
+      "use_kl3": true,
+      "status": "optimal",
+      "primal_max_min_eig": -1.732284703677805e-13,
+      "feasible": true,
+      "elapsed_s": 39.89
+    },
+    {
+      "n": 18,
+      "K": 2,
+      "d": 5,
+      "use_pt3": true,
+      "use_kl3": true,
+      "status": "optimal",
+      "primal_max_min_eig": -6.908571918316653e-05,
+      "feasible": false,
+      "elapsed_s": 39.87
+    },
+    {
+      "n": 19,
+      "K": 2,
+      "d": 5,
+      "use_pt3": true,
+      "use_kl3": true,
+      "status": "optimal",
+      "primal_max_min_eig": 3.9426944874109526e-13,
+      "feasible": true,
+      "elapsed_s": 61.71
+    },
+    {
+      "n": 6,
+      "K": 2,
+      "d": 3,
+      "use_pt3": true,
+      "use_kl3": true,
+      "status": "infeasible",
+      "primal_max_min_eig": null,
+      "feasible": false,
+      "elapsed_s": 0.42
+    }
+  ]
+}

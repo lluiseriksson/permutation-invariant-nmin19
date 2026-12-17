@@ -1,0 +1,54 @@
+{
+  "farkas_lp_certificates": {
+    "breakdown": {
+      "d3": 4,
+      "d5": 13,
+      "d5_tri": 1,
+      "d7": 26
+    },
+    "sha256": "e636f740619d55f99a08ceac8913318c32e6a76f35e29354b500ff13e2993240",
+    "verified_count": 44
+  },
+  "headline_theorem": "n_min^PI(2) = 19 (unconditional over all complex 2D subspaces of Sym^n(C^2))",
+  "n18_odd_weight_bound_cert": {
+    "odd_sum_lower_exact": "397107/1900000",
+    "s0_upper_exact": "77893/9025000",
+    "sha256": "7569b85ab30a5b522aa025b55177965235f87dbd47365857a5db327709b7cf2b"
+  },
+  "n19_exact_kl_span_reduction": {
+    "all_44_forms_reduced_in_Q": true,
+    "exact_q_rank": 9,
+    "operator_space_dim": 25,
+    "sha256": "6ef8e49d443a7995652616c880fe38053b755f7f968edfe7d7654adbba13f36b",
+    "total_nonzero_kl_forms": 44
+  },
+  "sdp_3copy_n18_K2_d5": {
+    "K": 2,
+    "all_W_strict_pd": true,
+    "all_Z_strict_pd": true,
+    "d": 5,
+    "dual_obj_exact": "-622601/622592",
+    "max_mantissa_bits": 16,
+    "n": 18,
+    "num_blocks": 54,
+    "num_lam_active": 33,
+    "num_vars": 1000,
+    "num_y_active": 830,
+    "sha256": "ff44e2af5599853c013c30925ece08c62a9fbb33757677cbe69ed27beed00bd2"
+  },
+  "sdp_3copy_n6_K2_d3": {
+    "K": 2,
+    "all_W_strict_pd": true,
+    "all_Z_strict_pd": true,
+    "d": 3,
+    "dual_obj_exact": "-57347/57344",
+    "max_mantissa_bits": 12,
+    "n": 6,
+    "num_blocks": 18,
+    "num_lam_active": 11,
+    "num_vars": 64,
+    "num_y_active": 60,
+    "sha256": "7b0cd8ee6d4c6ff4c47e799a988ccdd6c1a29ee37307794ba80b3e936db92449"
+  },
+  "status": "VERIFIED_ZERO_FLOAT_EXACT_Q"
+}
